@@ -14,13 +14,13 @@
     "check": "npm test && node tools/scan-secrets.mjs && npm run build && node tools/check-links.mjs && node tools/check-site.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/outfit": "^5.3.0",
     "@fontsource-variable/syne": "^5.3.0",
-    "astro": "^7.4.13"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
-    "html-validate": "^11.23.0",
+    "html-validate": "^11.25.0",
     "puppeteer-core": "^25.19.0"
   }
 }
