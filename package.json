@@ -21,6 +21,6 @@
   },
   "devDependencies": {
     "html-validate": "^11.25.0",
-    "puppeteer-core": "^25.19.0"
+    "puppeteer-core": "^26.0.0"
   }
 }
