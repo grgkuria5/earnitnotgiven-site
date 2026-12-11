@@ -22,14 +22,29 @@ const flash = products.filter((product) => typeof product.data.flash_price === '
 const market = homeMarketplaceListings();
 const etsyCount = market.filter((item) => item.source === 'etsy').length;
 const ebayCount = market.filter((item) => item.source === 'ebay').length;
+const organizationId = `${SITE}/#organization`;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Store',
-  name: settings.business_name,
-  url: SITE,
-  email: settings.sales_email,
-  address: { '@type': 'PostalAddress', addressLocality: 'Palo Alto', addressRegion: 'CA', addressCountry: 'US' },
-  description: settings.tagline,
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: settings.business_name,
+      url: SITE,
+      logo: `${SITE}/images/logo-500.png`,
+      email: settings.sales_email,
+      address: { '@type': 'PostalAddress', addressLocality: 'Palo Alto', addressRegion: 'CA', addressCountry: 'US' },
+    },
+    {
+      '@type': 'Store',
+      name: settings.business_name,
+      url: SITE,
+      email: settings.sales_email,
+      parentOrganization: { '@id': organizationId },
+      address: { '@type': 'PostalAddress', addressLocality: 'Palo Alto', addressRegion: 'CA', addressCountry: 'US' },
+      description: settings.tagline,
+    },
+  ],
 };
 ---
 <BaseLayout title="Hand-tested tech in Palo Alto" description={settings.tagline} path="/" jsonLd={jsonLd}>
@@ -79,7 +94,7 @@ const jsonLd = {
   <section class="wrap section" id="from-the-shop">
     <p class="eyebrow">Etsy · eBay</p>
     <h2>Featured from the shop</h2>
-    <p class="muted">Active listings from the EarnItNotGiven Etsy shop and eBay seller workhard1140, mixed together. Checkout stays on Etsy or eBay.</p>
+    <p class="muted">Active Etsy designs and eBay listings, mixed together. Every eBay listing has a Buy on eBay button. Checkout stays on Etsy or eBay.</p>
     {market.length ? (
       <div class="grid cards">
         <HomeListings items={market} />
@@ -89,7 +104,7 @@ const jsonLd = {
     )}
     <p class="market-links">
       <a href="/designs">All Etsy designs{etsyCount ? ` (${etsyCount})` : ''}</a>
-      <a href="/ebay">All eBay electronics{ebayCount ? ` (${ebayCount})` : ''}</a>
+      <a href="/test-equipment">Test Equipment &amp; Electronics{ebayCount ? ` (${ebayCount})` : ''}</a>
     </p>
   </section>
 

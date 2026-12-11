@@ -349,12 +349,12 @@ collections:
               - { label: Blurb, name: blurb, widget: text, required: false }
 
   - name: ebay-shop
-    label: Electronics (eBay)
+    label: Electronics (eBay archive)
     files:
-      - label: Listings copied from workhard1140
+      - label: Legacy catalog
         name: ebay-products
         file: data/ebay-products.json
-        hint: "Buy on this site is on unless you turn it off. Refresh from the Control Center. Do not end the eBay listing here."
+        hint: "The public site reads data/ebay-listings.json. Update that file with scripts/update_listings.py, then commit. This screen is the older catalog and does not change the live listings."
         fields:
           - { label: Seller, name: seller, widget: string }
           - label: Listings

@@ -7,12 +7,13 @@ import bannersJson from '../../data/banners.json';
 import picksJson from '../../data/affiliate-picks.json';
 import reviewsJson from '../../data/reviews.json';
 import categoriesJson from '../../data/categories.json';
-import ebayJson from '../../data/ebay-products.json';
-import shippingRatesJson from '../../data/shipping-rates.json';
+import ebayListingsJson from '../../data/ebay-listings.json';
 import {
   amazonLink,
   buildCsp,
+  ebayItemPath,
   effectivePrice,
+  etsyItemPath,
   etsyLink,
   hostOf,
   money,
@@ -20,7 +21,6 @@ import {
   originOf,
   publicHttpsUrl,
   safeUrl,
-  stripeLink,
   type FaqItem,
   type Settings,
 } from './pure';
@@ -184,54 +184,105 @@ export type EbayListing = {
   id: string;
   title: string;
   url: string;
+  pageUrl: string;
   price: number | null;
   shipping: number;
+  shippingKnown: boolean;
   total: number | null;
   image: string;
   condition: string;
   category: string;
+  shopCategory: string;
   subcategory: string;
   shippingNote: string;
   buyDirect: boolean;
   stripe: string;
   status: string;
   refreshed: boolean;
+  listedDate: string;
 };
 
+type EbayListingRow = {
+  itemId?: string;
+  title?: string;
+  price?: number | string;
+  condition?: string;
+  imageUrl?: string;
+  url?: string;
+  category?: string;
+  listedDate?: string;
+};
+
+function listingRows(): EbayListingRow[] {
+  const raw = ebayListingsJson as EbayListingRow[] | { listings?: EbayListingRow[] };
+  if (Array.isArray(raw)) return raw;
+  return Array.isArray(raw.listings) ? raw.listings : [];
+}
+
+function placementFor(category: string, title: string): { category: string; subcategory: string } {
+  const text = title.toLowerCase();
+  switch (category) {
+    case 'Laptops':
+      return { category: 'computers', subcategory: 'laptops' };
+    case 'Desktops':
+      return { category: 'computers', subcategory: 'desktops' };
+    case 'Networking':
+      if (text.includes('sfp') || text.includes('cable')) return { category: 'networking', subcategory: 'network-cables' };
+      if (text.includes('router') || text.includes('gateway') || text.includes('edgemarc')) return { category: 'networking', subcategory: 'routers' };
+      return { category: 'networking', subcategory: '' };
+    case 'Computer Parts':
+      if (/\b(cpu|processor)\b/.test(text)) return { category: 'parts', subcategory: 'cpus' };
+      if (/graphics|geforce|firepro|radeon|\bgpu\b/.test(text)) return { category: 'parts', subcategory: 'gpus' };
+      if (text.includes('motherboard')) return { category: 'parts', subcategory: 'motherboards' };
+      if (/power supply|\bpsu\b/.test(text)) return { category: 'parts', subcategory: 'power-supplies' };
+      if (text.includes('dock')) return { category: 'accessories', subcategory: 'docks' };
+      return { category: 'parts', subcategory: '' };
+    case 'Printers & Toner':
+      return { category: 'printers', subcategory: '' };
+    case 'Collectibles & Apparel':
+      if (text.includes('hoodie')) return { category: 'clothing', subcategory: 'hoodies' };
+      return { category: 'collectibles', subcategory: '' };
+    case 'Art':
+      return { category: 'collectibles', subcategory: '' };
+    case 'Test & Measurement / GPIB':
+      return { category: 'test-equipment', subcategory: '' };
+    default:
+      return { category: 'other', subcategory: '' };
+  }
+}
+
 export function ebayProducts(): EbayListing[] {
-  const raw = ebayJson as { seller?: string; products?: Record<string, unknown>[] };
-  if (raw.seller && raw.seller !== 'workhard1140') return [];
-  const rates = shippingRatesJson as Record<string, number>;
-  const rows = Array.isArray(raw.products) ? raw.products : [];
-  return rows
+  return listingRows()
     .map((row) => {
-      const itemUrl = publicHttpsUrl(String(row.url ?? ''));
-      const host = itemUrl ? new URL(itemUrl).hostname.toLowerCase() : '';
-      if (!itemUrl || !(host === 'ebay.com' || host.endsWith('.ebay.com'))) return null;
-      const title = String(row.title ?? '').trim();
-      if (!title) return null;
-      const price = typeof row.price === 'number' ? row.price : null;
-      const category = String(row.category ?? '');
-      const subcategory = String(row.subcategory ?? '');
-      const override = typeof row.shipping_usd === 'number' ? row.shipping_usd : null;
-      const shipping = override ?? rates[subcategory] ?? rates[category] ?? rates.default ?? settings.ebay_flat_shipping_usd;
-      const status = row.status === 'pending' || row.status === 'sold' ? row.status : 'active';
+      const id = String(row.itemId ?? '').trim();
+      const title = String(row.title ?? '').replace(/\s+/g, ' ').trim();
+      if (!/^\d{9,}$/.test(id) || !title || id === '206759213799' || /catalytic converter/i.test(title)) return null;
+      const itemUrl = publicHttpsUrl(`https://www.ebay.com/itm/${id}`);
+      if (!itemUrl) return null;
+      const parsed = typeof row.price === 'number' ? row.price : Number(row.price);
+      const price = Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : null;
+      const category = String(row.category || 'Other');
+      const place = placementFor(category, title);
       return {
-        id: String(row.item_id ?? ''),
+        id,
         title,
         url: itemUrl.split('?')[0],
+        pageUrl: ebayItemPath(id, title),
         price,
-        shipping: Math.round(Number(shipping) * 100) / 100,
-        total: price === null ? null : Math.round((price + Number(shipping)) * 100) / 100,
-        image: safeUrl(String(row.image ?? '')),
-        condition: String(row.condition ?? ''),
+        shipping: 0,
+        shippingKnown: false,
+        total: price,
+        image: safeUrl(String(row.imageUrl ?? '')),
+        condition: String(row.condition || 'Used'),
         category,
-        subcategory,
-        shippingNote: String(row.shipping_note ?? ''),
-        buyDirect: row.buy_direct !== false && status === 'active' && price !== null,
-        stripe: stripeLink(String(row.stripe_payment_link ?? '')),
-        status,
-        refreshed: row.refreshed_tested !== false,
+        shopCategory: place.category,
+        subcategory: place.subcategory,
+        shippingNote: '',
+        buyDirect: false,
+        stripe: '',
+        status: 'active' as const,
+        refreshed: false,
+        listedDate: String(row.listedDate ?? ''),
       };
     })
     .filter((row): row is EbayListing => row !== null);
@@ -240,8 +291,8 @@ export function ebayProducts(): EbayListing[] {
 export function ebayForCategory(node: CategoryNode): EbayListing[] {
   return ebayProducts().filter((item) => {
     if (item.status === 'sold') return false;
-    if (item.category === node.id || item.subcategory === node.id) return true;
-    return node.children.some((child) => child.id === item.subcategory || child.id === item.category);
+    if (item.shopCategory === node.id || item.subcategory === node.id) return true;
+    return node.children.some((child) => child.id === item.subcategory || child.id === item.shopCategory);
   });
 }
 
@@ -258,6 +309,7 @@ export type HomeListing = {
   id: string;
   title: string;
   url: string;
+  pageUrl: string;
   price: number | null;
   image: string;
   ai: boolean;
@@ -276,6 +328,7 @@ export function homeMarketplaceListings(): HomeListing[] {
         id: design.id,
         title: design.title,
         url: design.url,
+        pageUrl: design.id ? etsyItemPath(design.id, design.title) : design.url,
         price: design.price,
         image: design.image,
         ai: design.ai,
@@ -288,6 +341,7 @@ export function homeMarketplaceListings(): HomeListing[] {
         id: item.id,
         title: item.title,
         url: item.url,
+        pageUrl: item.pageUrl,
         price: item.price,
         image: item.image,
         ai: false,

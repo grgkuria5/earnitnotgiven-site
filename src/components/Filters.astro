@@ -1,6 +1,6 @@
 ---
 const { showQuery = false, brands = [], specs = [] } = Astro.props as { showQuery?: boolean; brands?: string[]; specs?: string[] };
-const conditions = ['New', 'Open Box', 'Refurbished', 'Used - Like New', 'Used - Good', 'Used - Fair', 'Digital'];
+const conditions = ['New', 'Sealed', 'Open Box', 'Refurbished', 'Excellent', 'Used', 'Used - Like New', 'Used - Good', 'Used - Fair', 'Digital'];
 ---
 <form class="filters" data-filters>
   {showQuery && (

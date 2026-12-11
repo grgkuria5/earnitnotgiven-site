@@ -26,6 +26,7 @@ tools/control-center/drafts/
 tools/control-center/data/
 __pycache__/
 *.pyc
+data/indexnow-state.json
 
 # macOS-specific files
 .DS_Store

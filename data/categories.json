@@ -149,13 +149,13 @@
     },
     {
       "id": "ebay",
-      "label": "Electronics (eBay)",
-      "blurb": "Active listings from the public eBay account workhard1140.",
+      "label": "Test Equipment & Electronics",
+      "blurb": "Active eBay listings for test equipment, computers, parts, and more. Checkout is on eBay.",
       "tone": "tech",
       "icon": "laptop",
       "hidden": false,
       "kind": "link",
-      "href": "/ebay",
+      "href": "/test-equipment",
       "google_taxonomy": "Electronics",
       "children": []
     },

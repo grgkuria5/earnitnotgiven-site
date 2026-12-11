@@ -520,6 +520,10 @@ html[data-shift="on"] .btn-gold {
 .market-ebay { background: color-mix(in srgb, var(--cyan) 80%, #08313a); color: #061114; }
 .card > a { position: relative; display: block; }
 .market-links { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; margin-top: 1rem; }
+.listing-tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 0.4rem 0 1rem; }
+.listing-tools .field { flex: 1 1 16rem; margin: 0; }
+.listing-tools .btn { flex: 0 0 auto; }
+.card .meta .btn { margin-bottom: 0.95rem; }
 
 .cats-grid .cat {
   display: block;

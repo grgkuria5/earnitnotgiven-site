@@ -3,8 +3,11 @@ import test from 'node:test';
 import {
   answerChat,
   buildCsp,
+  ebayItemPath,
   escapeHtml,
+  etsyItemPath,
   hexColor,
+  listingSlug,
   looksSensitive,
   normalizeSettings,
   paypalLines,
@@ -32,6 +35,21 @@ test('e-waste stays on the waitlist until launch mode is live', () => {
   assert.equal(live.ewaste_partner_name, 'Example Destruction');
   assert.equal(live.ewaste_year, '2026');
   assert.equal(normalizeSettings({ ewaste_launch_mode: 'certified' }).ewaste_launch_mode, 'waitlist');
+});
+
+test('listing slugs match the Python page generator', () => {
+  assert.equal(listingSlug('AT&T Edgewater EdgeMarc'), 'at-and-t-edgewater-edgemarc');
+  assert.equal(
+    listingSlug('HP 49A Q5949A Black LaserJet Toner Cartridge NEW SEALED'),
+    'hp-49a-q5949a-black-laserjet-toner-cartridge-new',
+  );
+  assert.equal(
+    listingSlug('ICS Electronics 488-PCI GPIB IEEE-488 PCI Interface Controller Card Tested'),
+    'ics-electronics-488-pci-gpib-ieee-488-pci-interf',
+  );
+  assert.equal(listingSlug('***'), 'item');
+  assert.equal(ebayItemPath('206723311901', 'AT&T Edgewater EdgeMarc'), '/items/206723311901-at-and-t-edgewater-edgemarc.html');
+  assert.equal(etsyItemPath('4607240761', 'AT&T Edgewater EdgeMarc'), '/etsy/4607240761-at-and-t-edgewater-edgemarc.html');
 });
 
 test('shift settings stay in range', () => {
