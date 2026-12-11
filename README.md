@@ -15,6 +15,65 @@ npm run dev
 
 Open `http://127.0.0.1:43123`. `npm run build` writes the site into `dist/`.
 
+## Sync eBay listings
+
+The live eBay catalog is `data/ebay-listings.json`. The site, the item pages, and the product feed all read that file. It is a JSON array, so a later export can replace it. Each object has `itemId`, `title`, `price` (USD), `condition`, `imageUrl`, `url` (`https://www.ebay.com/itm/<itemId>`), `category`, and `listedDate`.
+
+The source spreadsheet is `data/ebay-listings.csv`. From the repository root on Windows:
+
+```
+py -3 scripts\update_listings.py data\ebay-listings.csv
+```
+
+On macOS or Linux, `python3 scripts/update_listings.py data/ebay-listings.csv` is the same command. The script is Python standard library only. It accepts CSV or JSON. A blank `condition` is filled from the title: Open Box, Sealed, Refurbished, Excellent, and New when those words are obvious, and Tested or anything else becomes Used. A blank `category` is one of Laptops, Desktops, Test & Measurement / GPIB, Networking, Computer Parts, Printers & Toner, Collectibles & Apparel, Art, or Other. A title that contains “catalytic converter” is left out, including item `206759213799`.
+
+The command rewrites `data/ebay-listings.json`, the static pages under `public/items/`, the Etsy landing pages under `public/etsy/`, `public/feed/products.xml`, `public/sitemap.xml`, and `public/robots.txt`. Then commit and push. GitHub Actions runs the same command before it publishes, so the deployed pages match the script.
+
+`listedDate` stays put for an item that is already in the JSON. A new row uses `--listed-date YYYY-MM-DD` when you pass it, otherwise today’s date.
+
+## Add a blog post
+
+Posts live in `content/posts/YYYY-MM-DD-slug.md`. The date and the slug are the filename. Front matter:
+
+```
+---
+title: What to check on a used Dell Latitude
+description: One or two sentences for the meta description.
+keywords: used Dell Latitude, refurbished laptop
+relatedItemIds:
+  - "206754139963"
+---
+```
+
+`relatedItemIds` are eBay item numbers from `data/ebay-listings.json`. The build links those products under the post. The body can use headings, paragraphs, lists, links, `**bold**`, `*italic*`, and `` `code` ``.
+
+From the repository root:
+
+```
+py -3 scripts\build_posts.py
+```
+
+That one command writes `public/blog/index.html`, one HTML page per post, and updates `public/sitemap.xml`. Commit the markdown and the generated HTML, then push. The same command runs in GitHub Actions on every push.
+
+## Search, the feed, and IndexNow
+
+`https://www.earnitnotgiven.com/test-equipment` lists every active eBay item, with search and a category filter. Each item also has a static page at `/items/<itemId>-<slug>.html` with its own title, description, Open Graph tags, and Product / Offer structured data. The offer URL is the eBay listing. There are no review or rating fields.
+
+`public/sitemap.xml` lists the pages, the item pages, and the posts, each with `lastmod`. `public/robots.txt` points at that sitemap. `/admin` stays disallowed.
+
+Google Search Console: leave `google_site_verification` in `data/settings.json` empty until Google gives you a code. Every page already has `<meta name="google-site-verification" content="">`. Paste the code into that setting, run the two Python commands above, and rebuild.
+
+Merchant Center free listings can use `https://www.earnitnotgiven.com/feed/products.xml` (RSS 2.0, `g:` namespace). It includes the eBay items and the Etsy items. Checkout for those items stays on eBay or Etsy. Apparel rows do not invent a color or a size. `/feed.xml` is still the feed for products sold on this site, and sample products stay out of it.
+
+IndexNow: the key is `e0b107d3e338a13cb2342f861efbcd2f`. It is stored in `data/indexnow-key.txt` and published at `https://www.earnitnotgiven.com/e0b107d3e338a13cb2342f861efbcd2f.txt` (the file body is the key and nothing else). After a deploy that includes new or changed URLs:
+
+```
+py -3 scripts\indexnow.py --dry-run
+py -3 scripts\indexnow.py
+```
+
+The dry run prints the request and does not call the network. The real run POSTs changed sitemap URLs to `https://api.indexnow.org/indexnow`. Do not change the key unless you mean to, and deploy the new key file before pinging again.
+
 ## What you need to fill in
 
 Edit `data/settings.json`, or use `/admin` after the OAuth step below.
@@ -155,8 +214,8 @@ GitHub redirects the apex (`earnitnotgiven.com`) to `www` when those four A reco
 - `/feed.xml` is the Google Merchant Center product feed. Sample listings are left out. Add `gtin` when you have one.
 - `google_site_verification` is the Search Console meta value. Leave it blank until Google gives it to you.
 - Analytics stays off until you set `analytics_provider` to `cloudflare` or `goatcounter` and `analytics_token` to the Cloudflare beacon token or a `name.goatcounter.com` host. Both options are cookieless, so there is no cookie banner. Leave them blank if you do not want analytics.
-- Search Console: add the property `https://www.earnitnotgiven.com`, use the meta tag, put the code in settings, and submit `https://www.earnitnotgiven.com/sitemap-index.xml`.
-- Merchant Center: free listings, country United States, feed URL `https://www.earnitnotgiven.com/feed.xml`. Do not send sample products.
+- Search Console: add the property `https://www.earnitnotgiven.com`, paste the meta code into `google_site_verification` in `data/settings.json`, and submit `https://www.earnitnotgiven.com/sitemap.xml`.
+- Merchant Center: free listings, country United States, feed URL `https://www.earnitnotgiven.com/feed/products.xml` for the eBay and Etsy items. `https://www.earnitnotgiven.com/feed.xml` is the feed for products sold on this site. Do not send sample products.
 - Google Business Profile: create a service-area business for Tech Help in Palo Alto. Do not publish a street address you do not want public. The site only says Palo Alto.
 
 ## Control Center (your PC only)

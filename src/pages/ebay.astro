@@ -1,19 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import EbayCards from '../components/EbayCards.astro';
+import ListingBrowser from '../components/ListingBrowser.astro';
 import { ebayProducts } from '../lib/site';
-const items = ebayProducts().filter((item) => item.status !== 'sold');
+
+const items = ebayProducts();
 ---
-<BaseLayout title="Electronics (eBay)" description="George's workhard1140 electronics, refreshed and tested, with the shipping cost shown before checkout." path="/ebay" tone="tech">
+<BaseLayout
+  title="Test Equipment & Electronics"
+  description="Active eBay listings for test equipment, computers, parts, networking, and more. Search, filter by category, and buy on eBay."
+  path="/ebay"
+  canonicalPath="/test-equipment"
+>
   <div class="wrap section">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>Electronics (eBay)</span></nav>
-    <p class="eyebrow">Seller workhard1140</p>
-    <h1>Electronics (eBay)</h1>
-    <p class="muted">These are the active listings from that public eBay account, copied here so you can buy on this site. The eBay listing stays posted. The price above the button is the item. Shipping is the flat rate for that kind of item, and the total is what PayPal charges.</p>
-    {items.length ? (
-      <div class="grid cards">
-        <EbayCards items={items} />
-      </div>
-    ) : <p class="empty">No active eBay listings are in the catalog yet. The importer fills this page from the public seller list. Nothing was invented.</p>}
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <a href="/test-equipment">Test Equipment &amp; Electronics</a></nav>
+    <p class="eyebrow">eBay listings</p>
+    <h1>Test Equipment &amp; Electronics</h1>
+    <p class="muted">Every active eBay listing in the catalog. Search by name or narrow by category. Checkout stays on eBay.</p>
+    {items.length ? <ListingBrowser items={items} /> : <p class="empty">No active eBay listings are in the catalog yet.</p>}
   </div>
 </BaseLayout>

@@ -1,0 +1,39 @@
+---
+import EbayCards from './EbayCards.astro';
+import type { EbayListing } from '../lib/site';
+
+const { items } = Astro.props as { items: EbayListing[] };
+const order = [
+  'Test & Measurement / GPIB',
+  'Laptops',
+  'Desktops',
+  'Computer Parts',
+  'Networking',
+  'Printers & Toner',
+  'Collectibles & Apparel',
+  'Art',
+  'Other',
+];
+const present = new Set(items.map((item) => item.category));
+const categories = [...order.filter((category) => present.has(category)), ...[...present].filter((category) => !order.includes(category))];
+---
+<div data-listing-browser>
+  <form class="listing-tools" role="search">
+    <label class="field">Search
+      <input name="q" type="search" data-listing-q placeholder="Search titles" />
+    </label>
+    <label class="field">Category
+      <select name="category" data-listing-cat>
+        <option value="">All categories</option>
+        {categories.map((category) => <option value={category}>{category}</option>)}
+      </select>
+    </label>
+    <button class="btn btn-gold" type="submit">Filter</button>
+  </form>
+  <p class="muted" data-listing-count aria-live="polite">{items.length} listings</p>
+  <noscript><p class="muted">Search and the category filter use JavaScript. Every listing is shown below.</p></noscript>
+  <div class="grid cards">
+    <EbayCards items={items} />
+  </div>
+  <p class="empty" data-listing-empty hidden>Nothing matches that search.</p>
+</div>

@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 
-Sitemap: https://www.earnitnotgiven.com/sitemap-index.xml
+Sitemap: https://www.earnitnotgiven.com/sitemap.xml

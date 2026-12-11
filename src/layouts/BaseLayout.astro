@@ -12,12 +12,13 @@ interface Props {
   title: string;
   description: string;
   path?: string;
+  canonicalPath?: string;
   image?: string;
   jsonLd?: unknown;
   tone?: 'tech' | 'fashion';
 }
-const { title, description, path = Astro.url.pathname, image = '/images/og.png', jsonLd, tone = 'tech' } = Astro.props;
-const canonical = new URL(path, SITE).toString();
+const { title, description, path = Astro.url.pathname, canonicalPath, image = '/images/og.png', jsonLd, tone = 'tech' } = Astro.props;
+const canonical = new URL(canonicalPath || path, SITE).toString();
 // Keep the full page name. eBay listings use the seller's title here and as the
 // visible heading, and many of those titles already exceed 70 characters.
 // .htmlvalidate.json turns long-title off so the name is not cut down to satisfy
@@ -46,7 +47,8 @@ const csp = `${await contentSecurityPolicy().then((policy) => policy.replace("sc
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch.png" />
-    {settings.google_site_verification && <meta name="google-site-verification" content={settings.google_site_verification} />}
+    <!-- Search Console: paste the code into google_site_verification in data/settings.json. Leave it empty until Google sends one. -->
+    <meta name="google-site-verification" content={settings.google_site_verification} />
     {ld && <script type="application/ld+json" set:html={ld} />}
   </head>
   <body class={`tone-${tone}`}>

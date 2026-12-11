@@ -95,6 +95,22 @@ export function money(n: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(round2(n));
 }
 
+/** Keep in sync with scripts/catalog.py listing_slug. Item URLs depend on it. */
+export function listingSlug(title: string): string {
+  let text = title.toLowerCase().replace(/&/g, ' and ');
+  text = text.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (text.length > 48) text = text.slice(0, 48).replace(/-+$/, '');
+  return text || 'item';
+}
+
+export function ebayItemPath(itemId: string, title: string): string {
+  return `/items/${itemId}-${listingSlug(title)}.html`;
+}
+
+export function etsyItemPath(itemId: string, title: string): string {
+  return `/etsy/${itemId}-${listingSlug(title)}.html`;
+}
+
 export function effectivePrice(price: number, sale?: number | null): number {
   if (typeof sale === 'number' && sale > 0 && sale < price) return round2(sale);
   return round2(price);

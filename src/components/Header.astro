@@ -56,7 +56,9 @@ const menu = visibleCategories();
       </details>
       <a href="/deals" aria-current={current('/deals')}>Deals</a>
       <a href="/designs" aria-current={current('/designs')}>Designs</a>
+      <a href="/test-equipment" aria-current={path === '/test-equipment' || path === '/ebay' || path.startsWith('/ebay/') ? 'page' : undefined}>Test equipment</a>
       <a href="/guides" aria-current={current('/guides')}>Guides</a>
+      <a href="/blog" aria-current={current('/blog')}>Blog</a>
       <span class="nav-stack">
         <a href="/tech-help" aria-current={current('/tech-help')}>Tech Help</a>
         <a href="/ewaste-pickup" aria-current={current('/ewaste-pickup')}>E-Waste Pickup</a>

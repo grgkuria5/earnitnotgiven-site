@@ -587,6 +587,37 @@ function initRefresh() {
   }, 4200);
 }
 
+function initListingBrowser() {
+  document.querySelectorAll<HTMLElement>('[data-listing-browser]').forEach((root) => {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+    const query = root.querySelector<HTMLInputElement>('[data-listing-q]');
+    const category = root.querySelector<HTMLSelectElement>('[data-listing-cat]');
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const empty = root.querySelector<HTMLElement>('[data-listing-empty]');
+    const count = root.querySelector<HTMLElement>('[data-listing-count]');
+    const apply = () => {
+      const q = (query?.value || '').trim().toLowerCase();
+      const selected = category?.value || '';
+      let shown = 0;
+      for (const card of cards) {
+        const hay = (card.dataset.search || '').toLowerCase();
+        const ok = (!q || hay.includes(q)) && (!selected || card.dataset.category === selected);
+        card.toggleAttribute('hidden', !ok);
+        if (ok) shown += 1;
+      }
+      if (count) count.textContent = shown === cards.length ? `${cards.length} listings` : `${shown} of ${cards.length} listings`;
+      empty?.toggleAttribute('hidden', shown !== 0);
+    };
+    query?.addEventListener('input', apply);
+    category?.addEventListener('change', apply);
+    root.querySelector('form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      apply();
+    });
+  });
+}
+
 initRefresh();
 initFlash();
 initNav();
@@ -595,6 +626,7 @@ initCount();
 initAdd();
 initCartPage();
 initBrowse();
+initListingBrowser();
 initGallery();
 initForms();
 initChat();

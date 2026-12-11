@@ -1,0 +1,154 @@
+@font-face {
+  font-family: "Outfit Variable";
+  src: url("/fonts/outfit-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #090c11;
+  --bg-elev: #121821;
+  --card: #171e29;
+  --text: #f4f7fb;
+  --muted: #c5ceda;
+  --gold: #e6c27a;
+  --gold-2: #f3e0b5;
+  --ink: #161008;
+  --cyan: #9be4f2;
+  --line: rgba(244, 247, 251, 0.14);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --radius: 18px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Outfit Variable", Outfit, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(ellipse 80% 40% at 10% -10%, rgba(155, 228, 242, 0.16), transparent 50%),
+    radial-gradient(ellipse 50% 30% at 100% 0%, rgba(230, 194, 122, 0.14), transparent 46%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--gold-2); text-underline-offset: 0.18em; }
+a:hover { color: white; }
+h1, h2, h3 {
+  font-family: Syne, "Outfit Variable", sans-serif;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.4em;
+}
+p { margin: 0 0 0.8em; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  z-index: 5;
+  border-radius: 8px;
+}
+.skip:focus { top: 1rem; }
+.wrap { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+.muted { color: var(--muted); }
+.eyebrow {
+  color: var(--gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+}
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: rgba(9, 12, 17, 0.9);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 0;
+}
+.logo { display: inline-flex; }
+.logo img { width: 64px; height: auto; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+.site-header nav a {
+  color: var(--text);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.site-header nav a[aria-current="page"] { color: var(--ink); background: var(--gold); border-radius: 999px; padding: 0 0.8rem; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 0.35rem; color: var(--muted); font-size: 0.92rem; padding-top: 1.2rem; }
+.crumbs a { color: var(--muted); }
+.product { display: grid; gap: 1.2rem; padding-bottom: 2.5rem; }
+.product img, .ph {
+  width: 100%;
+  border-radius: var(--radius);
+  background: #0c0a08;
+  object-fit: contain;
+}
+.ph {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.price { font-size: 1.8rem; font-weight: 700; color: var(--gold-2); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold-2), var(--gold));
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 28px rgba(230, 194, 122, 0.25);
+}
+.btn:hover { color: var(--ink); }
+.post, .post-list { padding-bottom: 2rem; }
+.post-list { display: grid; gap: 1rem; }
+.post-card, .prose {
+  background: transparent;
+}
+.post-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  background: var(--card);
+}
+.post-card h2 { font-size: 1.35rem; }
+.post-card a { text-decoration: none; }
+.prose h2 { margin-top: 1.4rem; font-size: 1.35rem; }
+.prose ul, .prose ol { padding-left: 1.2rem; }
+.prose li { margin: 0.35rem 0; }
+.prose code { background: var(--bg-elev); padding: 0.1rem 0.35rem; border-radius: 6px; }
+.site-footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; margin-top: 1rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.footer-links a { color: var(--muted); text-decoration: none; }
+
+@media (min-width: 800px) {
+  .product { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+}
