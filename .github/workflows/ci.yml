@@ -21,7 +21,7 @@ jobs:
           python scripts/update_listings.py --self-check
           python scripts/update_listings.py data/ebay-listings.csv
           python scripts/build_posts.py
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
