@@ -18,6 +18,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://www.earnitnotgiven.com'
+# Same idea as the Astro layout: these pages are static files, so the policy
+# is written into the document. JSON-LD is type="application/ld+json" and is not
+# executed. Styles live in /catalog.css, so style-src stays 'self'.
+PAGE_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
+    "img-src 'self' data: https://i.ebayimg.com https://images.printify.com; "
+    "connect-src 'self'; form-action 'self'; frame-src 'none'; object-src 'none'; "
+    "base-uri 'self'; upgrade-insecure-requests"
+)
 BUSINESS = 'Earn It Not Given LLC'
 FIELD_ORDER = ('itemId', 'title', 'price', 'condition', 'imageUrl', 'url', 'category', 'listedDate')
 EXCLUDED_IDS = {'206759213799'}
@@ -363,6 +372,8 @@ def shell(settings: dict, title: str, description: str, path: str, body: str, js
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="{PAGE_CSP}">
   <title>{escape(full_title)}</title>
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{escape(canonical)}">

@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
 
 const must = [
   ['dist/index.html', 'Earn It Not Given'],
@@ -75,4 +76,29 @@ if (ewaste.includes('[[') || ewaste.includes('owner to confirm')) {
   console.error('unfilled e-waste placeholder is still on the page');
   process.exit(1);
 }
+
+async function htmlFiles(dir) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await htmlFiles(full)));
+    else if (entry.name.endsWith('.html')) found.push(full);
+  }
+  return found;
+}
+
+const pages = await htmlFiles('dist');
+const missingCsp = [];
+for (const file of pages) {
+  const text = await readFile(file, 'utf8');
+  if (!text.includes('http-equiv="Content-Security-Policy"') && !text.includes("http-equiv='Content-Security-Policy'")) {
+    missingCsp.push(file);
+  }
+}
+if (!pages.length || missingCsp.length) {
+  console.error(`Content-Security-Policy meta missing from ${missingCsp.length} of ${pages.length} HTML page(s)`);
+  console.error(missingCsp.join('\n'));
+  process.exit(1);
+}
+console.log(`content security policy present on ${pages.length} html pages`);
 console.log('site checks passed');
